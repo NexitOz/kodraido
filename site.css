@@ -28,3 +28,12 @@ body{overflow-x:clip}.arrow-icon{display:inline-block;vertical-align:middle;widt
 .support-button{white-space:nowrap}
 @media(max-width:1000px){.support{grid-template-columns:48px minmax(0,1fr);padding:30px;gap:22px}.support-icon{width:48px;height:48px}.support-button{grid-column:2;justify-self:start}}
 @media(max-width:700px){.support{grid-template-columns:1fr;padding:28px 24px;gap:20px;margin-bottom:55px}.support-copy h2{font-size:23px}.support-copy>p:last-child{font-size:12px}.support-button{grid-column:1;width:100%;white-space:normal;gap:16px}.support-icon{width:46px;height:46px}}
+
+/* Released single in the workshop list. */
+.work-release{scroll-margin-top:110px}
+.work-release-copy{flex:1;min-width:0}
+.work-release-cover{display:block;width:clamp(64px,9vw,100px);height:auto;aspect-ratio:1;flex:none;align-self:start;object-fit:cover;border:1px solid var(--line);border-radius:8px}
+.work-release-listen{min-height:44px;margin-top:3px;gap:8px;color:var(--gold);white-space:normal}
+.work-release-listen:hover,.work-release-listen:focus-visible{text-decoration:underline;text-underline-offset:4px}
+.work-release-listen span{font-size:16px}
+@media(min-width:701px) and (max-width:850px){.work-release-cover{width:64px}}

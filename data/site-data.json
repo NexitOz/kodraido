@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-11-05",
+  "updatedAt": "2026-12-06",
   "platforms": [
     {
       "id": "vk",
@@ -67,10 +67,6 @@
   },
   "inProgress": [
     {
-      "title": "Наруто",
-      "status": "Песня и эдит"
-    },
-    {
       "title": "NieR: Automata",
       "status": "Эдит с объёмными субтитрами"
     },
@@ -81,6 +77,15 @@
     {
       "title": "Код Райдо: между мирами",
       "status": "Идея аниме-сериала"
+    }
+  ],
+  "recentReleases": [
+    {
+      "title": "Ты не один",
+      "subtitle": "Наруто",
+      "status": "Сингл вышел",
+      "cover": "/assets/ty-ne-odin.webp",
+      "href": "https://open.spotify.com/album/2VA6oup45HjKGR7CuISVbE"
     }
   ]
 }
