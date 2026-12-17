@@ -39,13 +39,15 @@
   ],guide:[path([190,346,825,346],2),path([512,168,512,466],2),path(ring(511,330,142,122),2)]}
  };
  const filledColor=(arr,offset,color,t)=>Math.abs(arr[offset]-color[0])<=t&&Math.abs(arr[offset+1]-color[1])<=t&&Math.abs(arr[offset+2]-color[2])<=t&&Math.abs(arr[offset+3]-color[3])<=t;
+ // Reuse temporary buffers: multiple coloring regions should not allocate hundreds of MB.
+ const queued=new Uint8Array(W*H), pending=new Uint32Array(W*H);
  // Deterministic bounded flood fill on the shared drawing bitmap. Each pixel is queued at most once.
  function paintBucket(ctx,color,x,y){
   if(x>=W||y>=H||x<0||y<0)return;
   const image=ctx.getImageData(0,0,W,H), a=image.data, first=y*W+x;
   const src=a.slice(first*4,first*4+4), dest=[parseInt(color.slice(1,3),16),parseInt(color.slice(3,5),16),parseInt(color.slice(5,7),16),255];
   if(filledColor(src,0,dest,0))return;
-  const queued=new Uint8Array(W*H), pending=new Uint32Array(W*H);
+  queued.fill(0);
   let length=0;
   const add=idx=>{
    if(queued[idx])return;

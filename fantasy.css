@@ -131,3 +131,29 @@
  .kr-nb-editor.kr-art-max .kr-art-focus-footer span{display:none}
  .kr-nb-editor.kr-art-max .kr-art-focus-footer button{pointer-events:auto}
 }
+
+/* Template atlas: six previews per page and an always visible selection footer. */
+.kr-art-pop{box-sizing:border-box;width:min(100%,720px);max-height:min(65dvh,520px)}
+.kr-atlas-levels{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:8px}
+.kr-atlas-levels .kr-nb-tool{font-size:.77rem;min-height:39px;padding-inline:8px}
+.kr-atlas-levels .kr-nb-tool span{margin-left:3px;color:#e3cce9}
+.kr-atlas-filters{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.kr-atlas-filters input,.kr-atlas-filters select{color:#fff;background:#38294a;border:1px solid #977eae;border-radius:6px;padding:5px 7px;font:inherit;font-size:16px;min-height:37px;max-width:100%}
+.kr-atlas-filters input{flex:1;min-width:134px}
+.kr-atlas-filters select{width:auto;min-width:101px}
+.kr-atlas-filters input::placeholder{color:#dccce9}
+.kr-atlas-count{margin:8px 0 5px;color:#dccce9;font-size:.73rem}
+.kr-art-template-list{grid-template-columns:repeat(3,minmax(0,1fr))}
+.kr-art-template-list button{align-content:start;line-height:1.15;overflow-wrap:anywhere;min-width:0}
+.kr-art-template-list svg{max-height:92px;aspect-ratio:1024/660}
+.kr-art-template-list button span{align-self:start}
+.kr-art-template-list small{margin-top:auto}
+.kr-atlas-more{margin-top:7px;min-height:38px}
+.kr-art-template-actions{position:sticky;bottom:-12px;background:#2d203b;padding:7px 0 9px;margin:6px 0 -12px;box-shadow:0 -1px 0 #84699470;z-index:2}
+.kr-art-template-actions p{width:100%;margin:0;color:#e7d5f3;font-size:.73rem}
+.kr-art-template-actions button{min-height:39px;font-size:.78rem}
+@media(max-width:540px){.kr-art-pop{max-height:min(69dvh,500px)}.kr-art-template-list{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-height:500px) and (orientation:landscape){
+ .kr-nb-editor.kr-art-max .kr-art-pop{width:min(580px,78vw);max-height:64dvh;top:45px}
+ .kr-nb-editor.kr-art-max .kr-art-pop .kr-art-template-list{grid-template-columns:repeat(3,minmax(0,1fr))}
+}

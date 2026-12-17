@@ -39,7 +39,7 @@ dialog{max-width:min(900px,100% - 30px);width:100%;max-height:calc(100dvh - 26px
 </style>
 <link rel="stylesheet" href="/winter.css">
 <link rel="stylesheet" href="/catalog.css">
-<link rel="stylesheet" href="/fantasy.css?v=studio1">
+<link rel="stylesheet" href="/fantasy.css?v=atlas1">
 </head>
 <body>
 <div class="kr-curtain" aria-hidden="true"><div class="kr-curtain-panel"><span>❄</span></div><div class="kr-curtain-panel"><span>❄</span></div></div><div class="kr-snow" aria-hidden="true"></div>
@@ -200,10 +200,23 @@ dialog{max-width:min(900px,100% - 30px);width:100%;max-height:calc(100dvh - 26px
     <button class="kr-nb-tool" type="button" data-nb-tool="pen" aria-pressed="true">Кисть</button><button class="kr-nb-tool" type="button" data-nb-tool="fill" aria-pressed="false">Заливка</button><button class="kr-nb-tool" type="button" data-nb-tool="shape" aria-pressed="false">Фигуры</button><button class="kr-nb-tool" type="button" data-nb-tool="eraser" aria-pressed="false">Ластик</button>
     <details class="kr-art-library" id="kr-nb-library"><summary>✧ Шаблоны</summary>
      <div class="kr-art-pop" id="kr-nb-template-panel">
-      <p class="kr-art-pop-title">Выбери, с чего начать</p>
+      <p class="kr-art-pop-title">90 шаблонов · 3 уровня</p>
       <p class="kr-art-pop-desc">По шагам — бледная подсказка. Раскраска — готовый контур на листе.</p>
+      <div class="kr-atlas-levels" role="group" aria-label="Уровень шаблонов">
+       <button type="button" class="kr-nb-tool" data-atlas-level="easy" aria-pressed="true">Основы <span>30</span></button>
+       <button type="button" class="kr-nb-tool" data-atlas-level="mid" aria-pressed="false">Персонажи <span>30</span></button>
+       <button type="button" class="kr-nb-tool" data-atlas-level="scene" aria-pressed="false">Сюжетные сцены <span>30</span></button>
+      </div>
+      <div class="kr-atlas-filters">
+       <input id="kr-nb-template-search" type="search" placeholder="Поиск в этом уровне" aria-label="Поиск в этом уровне" autocomplete="off">
+       <select id="kr-nb-template-cat" aria-label="Тема шаблона"><option value="">Все темы</option><option>Персонажи</option><option>Детали</option><option>Предметы</option><option>Миры</option></select>
+      </div>
+      <p class="kr-atlas-count" id="kr-nb-template-count" role="status"></p>
       <div id="kr-nb-template-list" class="kr-art-template-list" role="group" aria-label="Учебные шаблоны"></div>
+      <button class="kr-nb-tool kr-atlas-more" type="button" id="kr-nb-template-more" hidden>Ещё шаблоны</button>
+      <button class="kr-nb-tool kr-atlas-more" type="button" id="kr-nb-template-retry" hidden>Повторить загрузку</button>
       <div class="kr-art-template-actions">
+       <p id="kr-nb-template-selection" aria-live="polite"></p>
        <button class="kr-nb-tool" type="button" id="kr-nb-start-guide">Рисовать по шагам</button>
        <button class="kr-nb-tool" type="button" id="kr-nb-start-color">Раскрасить контур</button>
       </div>
@@ -325,7 +338,7 @@ contact.addEventListener('close',()=>contactButton.focus());
 <audio id="kr-winter-audio" src="/media/kr-sword-winter-preview.mp3" preload="none" loop></audio>
 <script src="/winter.js" defer></script>
 <script src="/catalog.js?v=categories2" defer></script>
-<script src="/fantasy-art.js?v=studio1" defer></script>
-<script src="/fantasy.js?v=studio1" defer></script>
+<script src="/fantasy-art.js?v=atlas1" defer></script>
+<script src="/fantasy.js?v=atlas1" defer></script>
 <script data-goatcounter="https://kodraido.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </body></html>

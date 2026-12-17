@@ -7,7 +7,7 @@
  const art=window.KRFantasyArt, pointers=el('canvas');
  const ctx=pointers.getContext('2d',{willReadFrequently:true}), view=el('view').getContext('2d',{willReadFrequently:true}), guideCtx=el('guide-canvas').getContext('2d');
  if (!art || !ctx || !view || !guideCtx || typeof dialog.showModal !== 'function') return;
- const {W,H,draw}=art, PAINT_LIMIT=180, POINT_LIMIT=11000, DRAFT='kr-fantasy-draft-v1', LOCAL='kr-fantasy-local-v1';
+ const {W,H,draw}=art, PAINT_LIMIT=360, POINT_LIMIT=16000, DRAFT='kr-fantasy-draft-v1', LOCAL='kr-fantasy-local-v1';
  const cacheCanvas=document.createElement('canvas');cacheCanvas.width=W;cacheCanvas.height=H;
  const cache=cacheCanvas.getContext('2d',{willReadFrequently:true});
  const labels = {art:'Рисунок',anime:'Аниме',donghua:'Дунхуа',game:'Игра'};
@@ -137,7 +137,7 @@
   ev.preventDefault();
   const p=at(ev);
   if(tool==='fill'){
-   if(base.concat(strokes).filter(a=>a.b==='fill').length>=12){status('На одном листе до 12 заливок. Можно отменить одну и выбрать другой цвет.');return;}
+   if(base.concat(strokes).filter(a=>a.b==='fill').length>=32){status('На одном листе до 32 заливок. Можно отменить одну и выбрать другой цвет.');return;}
    const rgba=cache.getImageData(p[0],p[1],1,1).data;
    if(rgba[3]===255&&'#'+Array.from(rgba.slice(0,3)).map(x=>x.toString(16).padStart(2,'0')).join('')===color)return;
    addGroup([{b:'fill',c:color,w:2,p}]);return;
@@ -214,42 +214,135 @@
   }
  });
  const svgNS='http://www.w3.org/2000/svg';
+ const levels={easy:'Основы',mid:'Персонажи',scene:'Сюжетные сцены'};
+ const starterLevels={cat:'easy',house:'easy',eye:'mid'};
+ const templates={};
+ const layerPromises={};
+ let libraryLevel='easy', libraryCat='', limit=6, requestSerial=0, libraryDirty=false;
+ const labelCat={cat:'Персонажи',house:'Миры',eye:'Детали'};
+ for(const [key,de] of Object.entries(art.configs))templates[key]={...de,key,level:starterLevels[key],cat:labelCat[key]};
+ const normalized=s=>s.toLocaleLowerCase('ru').replace(/ё/g,'е').trim();
+ const templateOrder={easy:['cat','house','fox-mask','eye-spark','chibi-mage','portal-gate'],mid:['eye','herbalist','sky-mail','frost-runner','prince-steel','night-dj'],scene:['last-train','neon-courier','thousand-gates','snowbound-sword','ice-duel','sakura-echo']};
+ async function loadLevel(level){
+  if(!layerPromises[level]){
+   const files=level==='scene'?['scene-1','scene-2','scene-3']:[level];
+   layerPromises[level]=Promise.all(files.map(file=>fetch('/data/fantasy/'+file+'.json?v=atlas1',{signal:AbortSignal.timeout(14000)})
+    .then(r=>{if(!r.ok)throw Error('Не удалось загрузить шаблоны');return r.json();})))
+   .then(groups=>{
+    const rows=groups.flat();
+    if(!Array.isArray(rows)||rows.length!==({easy:28,mid:29,scene:30})[level])throw Error('Неполная коллекция');
+    for(const entry of rows){
+     if(!entry||typeof entry.id!=='string'||!Array.isArray(entry.paths)||templateOrder[level]===undefined)throw Error('Некорректный шаблон');
+     const stages=entry.paths.map(([w,s,p])=>({w,s,p,c:'#523d70',b:'shape'}));
+     templates[entry.id]={...entry,key:entry.id,level,stages,paths:stages.map(({s,...v})=>v),guide:[]};
+    }
+   }).catch(error=>{delete layerPromises[level];throw error;});
+  }
+  return layerPromises[level];
+ }
+ function templateCard(def){
+  const b=document.createElement('button');b.type='button';b.dataset.template=def.key;
+  b.setAttribute('aria-pressed',String(def.key===selected));b.setAttribute('aria-label',def.name+' · '+def.cat);
+  const svg=document.createElementNS(svgNS,'svg');svg.setAttribute('viewBox','0 0 1024 660');svg.setAttribute('aria-hidden','true');
+  // Group paths by stroke weight so complex thumbnails have only a handful of SVG nodes.
+  const chunks=new Map();
+  for(const a of def.paths){
+   const key=a.w;
+   if(!chunks.has(key))chunks.set(key,[]);
+   chunks.get(key).push('M'+a.p.slice(0,2).join(' ')+'L'+a.p.slice(2).join(' '));
+  }
+  for(const [w,list] of chunks){
+   const svgPath=document.createElementNS(svgNS,'path');
+   svgPath.setAttribute('d',list.join(''));svgPath.setAttribute('fill','none');svgPath.setAttribute('stroke','#594776');
+   svgPath.setAttribute('stroke-width',String(w+2));svgPath.setAttribute('stroke-linejoin','round');svg.append(svgPath);
+  }
+  const name=document.createElement('span');name.textContent=def.name;
+  const tag=document.createElement('small');tag.textContent=def.cat;
+  b.append(svg,name,tag);b.onclick=()=>chooseTemplate(def.key);return b;
+ }
  function chooseTemplate(key){
   selected=key;
   for(const b of dialog.querySelectorAll('[data-template]'))b.setAttribute('aria-pressed',String(b.dataset.template===key));
+  el('template-selection').textContent=key?'Выбран: '+templates[key].name:'';
+  el('start-guide').disabled=!key;el('start-color').disabled=!key;
  }
- for(const [key,def] of Object.entries(art.configs)){
-  const b=document.createElement('button');b.type='button';b.dataset.template=key;
-  const svg=document.createElementNS(svgNS,'svg');svg.setAttribute('viewBox','125 70 780 550');svg.setAttribute('aria-hidden','true');
-  for(const line of def.paths){
-   const poly=document.createElementNS(svgNS,'polyline');poly.setAttribute('points',line.p.join(' '));poly.setAttribute('fill','none');poly.setAttribute('stroke','#594776');poly.setAttribute('stroke-width',String(line.w+1));poly.setAttribute('stroke-linejoin','round');svg.append(poly);
+ function matchesLevel(entry,query){return entry.level===libraryLevel&&(!libraryCat||entry.cat===libraryCat)&&(!query||normalized(entry.name+' '+entry.cat).includes(query));}
+ async function renderAtlas({load=true,focusKey=null}={}){
+  const serial=++requestSerial;const level=libraryLevel;
+  el('template-retry').hidden=true;
+  const list=el('template-list'), count=el('template-count'), more=el('template-more');
+  const any=Object.values(templates).filter(x=>x.level===level).length;
+  if(load&&any<30){count.textContent='Загружаем шаблоны…';if(!libraryDirty){list.replaceChildren();chooseTemplate(null);}more.hidden=true;
+   try{await loadLevel(level);}catch{
+    if(serial!==requestSerial)return;
+    count.textContent='Коллекция временно не загрузилась.';el('template-retry').hidden=false;
+   }
   }
-  const name=document.createElement('span');name.textContent=def.name;
-  const tag=document.createElement('small');tag.textContent=def.tag;
-  b.append(svg,name,tag);b.onclick=()=>chooseTemplate(key);el('template-list').append(b);
+  if(serial!==requestSerial)return;
+  const query=normalized(el('template-search').value);
+  let entries=Object.values(templates).filter(x=>matchesLevel(x,query));
+  const order=templateOrder[level];entries.sort((a,b)=>{
+   const ia=order.indexOf(a.key),ib=order.indexOf(b.key);
+   if(ia!==-1||ib!==-1)return (ia===-1?100:ia)-(ib===-1?100:ib);
+   return 0;
+  });
+  const visible=entries.slice(0,limit);
+  list.replaceChildren(...visible.map(templateCard));
+  more.hidden=limit>=entries.length;
+  if(!more.hidden)more.textContent='Ещё '+Math.min(6,entries.length-limit)+' шаблонов';
+  if(el('template-retry').hidden)count.textContent=entries.length
+   ? 'Показано '+visible.length+' из '+entries.length
+   : 'Ничего не найдено. Попробуй другое слово или уровень.';
+  chooseTemplate(visible.some(x=>x.key===selected)?selected:visible[0]?.key??null);
+  if(focusKey)list.querySelector('[data-template="'+focusKey+'"]')?.focus({preventScroll:true});
+  libraryDirty=true;
  }
- chooseTemplate('cat');
+ for(const button of dialog.querySelectorAll('[data-atlas-level]'))button.onclick=()=>{
+  libraryLevel=button.dataset.atlasLevel;libraryCat='';limit=6;libraryDirty=false;el('template-search').value='';
+  for(const x of dialog.querySelectorAll('[data-atlas-level]'))x.setAttribute('aria-pressed',String(x===button));
+  el('template-cat').selectedIndex=0;
+  el('template-cat').hidden=libraryLevel!=='easy';
+  void renderAtlas();
+ };
+ el('template-search').addEventListener('input',()=>{limit=6;void renderAtlas();});
+ el('template-search').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();e.stopPropagation();}});
+ el('template-cat').addEventListener('change',()=>{libraryCat=el('template-cat').value;limit=6;void renderAtlas();});
+ el('template-more').onclick=()=>{
+  const keys=[...el('template-list').querySelectorAll('[data-template]')].map(b=>b.dataset.template);
+  limit+=6;
+  void renderAtlas({load:false,focusKey:keys.at(-1)});
+ };
+ el('template-retry').onclick=()=>void renderAtlas();
+ el('library').addEventListener('toggle',()=>{if(el('library').open)void renderAtlas();});
+ // Preserve a selected tutorial through a reload without putting its support lines in the artwork.
+ function ensureLesson(value){
+  if(!value||templates[value.key])return;
+  const level=value.level;
+  if(Object.hasOwn(levels,level))void loadLevel(level).then(()=>{
+   if(dialog.open&&lesson?.key===value.key)showGuide(value);
+  }).catch(()=>{});
+ }
  function showGuide(value){
   lesson=value;
   el('tool-hint').textContent=toolHints[tool]+(tool==='fill'&&lesson?' Бледная подсказка не держит заливку: сначала обведи контур.':'');
-  const def=value&&art.configs[value.key];el('lesson').hidden=!def; el('guide-canvas').hidden=!def;
+  const def=value&&templates[value.key];el('lesson').hidden=!def; el('guide-canvas').hidden=!def;
   dialog.classList.toggle('kr-art-has-lesson',Boolean(def));
-  if(!def){draw(guideCtx,[]);return;}
+  if(!def){draw(guideCtx,[]);if(value)ensureLesson(value);return;}
   const step=Math.max(0,Math.min(2,value.step));
   el('lesson-text').textContent='Шаг '+(step+1)+' из 3. '+def.lesson[step];
   el('lesson-next').textContent=step===2?'Убрать подсказку':'Дальше';
   const cutoff=def.name==='Глаз аниме'?3:2;
-  const guide=step===0 ? def.guide.concat(def.paths.slice(0,cutoff)) : step===1 ? def.paths : def.paths.map(m=>({...m,w:Math.max(2,m.w-3)}));
+  const guide=def.stages ? (step===0 ? def.stages.filter(m=>m.s===+(def.level==='easy')) : step===1 ? def.stages.filter(m=>m.s<2).concat(def.stages.filter(m=>m.s===2).slice(0,Math.ceil(def.stages.length*.28))) : def.paths) : step===0 ? def.guide.concat(def.paths.slice(0,cutoff)) : step===1 ? def.paths : def.paths.map(m=>({...m,w:Math.max(2,m.w-3)}));
   draw(guideCtx,guide);
  }
  el('lesson-next').onclick=()=>{if(!lesson)return;showGuide(lesson.step===2?null:{...lesson,step:lesson.step+1});draftSoon();};
  el('lesson-close').onclick=()=>{showGuide(null);draftSoon();};
- el('start-guide').onclick=()=>{showGuide({key:selected,step:0}); el('library').open=false;setTool('pen');el('brush').value='pencil';draftSoon();};
+ el('start-guide').onclick=()=>{if(!templates[selected])return; showGuide({key:selected,level:templates[selected].level,step:0}); el('library').open=false;setTool('pen');el('brush').value='pencil';draftSoon();};
  el('start-color').onclick=()=>{
-  if(isBusy)return;
+  if(isBusy||!templates[selected])return;
   // Do not silently layer a coloring outline over someone's artwork.
   if((base.length||strokes.length)&&!confirm('Добавить контур поверх текущего рисунка? Его можно отменить одним нажатием.'))return;
-  const group=art.configs[selected].paths.map(m=>({...m,p:[...m.p]}));
+  const group=templates[selected].paths.map(m=>({...m,p:[...m.p]}));
   if(addGroup(group)){showGuide(null);el('library').open=false;setTool('fill');}
  };
  form.addEventListener('input',draftSoon);
@@ -261,7 +354,7 @@
  function saveDraft(){const d=collect();if(d.title||d.author||d.strokes.length||lesson)$local.set(DRAFT,{...d,history,lesson});else $local.remove(DRAFT);}
  function exit(){if(isBusy)return;if(!parent&&!base.length)saveDraft();dialog.close();}
  el('close').onclick=exit;
- dialog.addEventListener('cancel',e=>{e.preventDefault();if(dialog.classList.contains('kr-art-max'))toggleFocus(false,true);else exit();});
+ dialog.addEventListener('cancel',e=>{e.preventDefault();if(el('library').open){el('library').open=false;el('library').querySelector('summary').focus();}else if(dialog.classList.contains('kr-art-max'))toggleFocus(false,true);else exit();});
  dialog.addEventListener('close',()=>focusFrom?.focus({preventScroll:true}));
  el('download').onclick=()=>{
   const canvas=document.createElement('canvas');canvas.width=W;canvas.height=H+90;
