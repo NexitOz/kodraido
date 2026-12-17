@@ -2,10 +2,9 @@
   "updatedAt": "2026-12-17",
   "count": 70,
   "categories": {
-    "anime": 43,
-    "game": 7,
-    "donghua": 15,
-    "other": 5
+    "anime": 47,
+    "game": 8,
+    "donghua": 16
   },
   "tracks": [
     {
@@ -180,8 +179,8 @@
     {
       "id": "6819237740",
       "title": "Вам мало",
-      "cat": "other",
-      "label": "Другие",
+      "cat": "anime",
+      "label": "Аниме",
       "world": "Сингл",
       "href": "https://music.yandex.ru/search?text=%D0%9A%D0%BE%D0%B4%20%D0%A0%D0%B0%D0%B9%D0%B4%D0%BE%20%D0%92%D0%B0%D0%BC%20%D0%BC%D0%B0%D0%BB%D0%BE&type=tracks",
       "art": "/assets/catalog/f264c89bd9.webp",
@@ -323,8 +322,8 @@
     {
       "id": "6787905274",
       "title": "Владыка демонов продолжение",
-      "cat": "other",
-      "label": "Другие",
+      "cat": "anime",
+      "label": "Аниме",
       "world": "Наследие легенд",
       "href": "https://music.yandex.ru/search?text=%D0%9A%D0%BE%D0%B4%20%D0%A0%D0%B0%D0%B9%D0%B4%D0%BE%20%D0%92%D0%BB%D0%B0%D0%B4%D1%8B%D0%BA%D0%B0%20%D0%B4%D0%B5%D0%BC%D0%BE%D0%BD%D0%BE%D0%B2%20%D0%BF%D1%80%D0%BE%D0%B4%D0%BE%D0%BB%D0%B6%D0%B5%D0%BD%D0%B8%D0%B5&type=tracks",
       "art": "/assets/catalog/7b524206fc.webp",
@@ -440,15 +439,19 @@
     {
       "id": "6780811962",
       "title": "Кибер панк",
-      "cat": "other",
-      "label": "Другие",
+      "cat": "anime",
+      "label": "Аниме / Игры",
       "world": "Киберпанк",
       "href": "https://music.yandex.ru/search?text=%D0%9A%D0%BE%D0%B4%20%D0%A0%D0%B0%D0%B9%D0%B4%D0%BE%20%D0%9A%D0%B8%D0%B1%D0%B5%D1%80%20%D0%BF%D0%B0%D0%BD%D0%BA&type=tracks",
       "art": "/assets/catalog/dbad7509ec.webp",
       "platform": "Найти в Яндекс Музыке",
       "date": "2026-06-24",
       "collection": "Осколки судеб",
-      "linkType": "search"
+      "linkType": "search",
+      "categories": [
+        "anime",
+        "game"
+      ]
     },
     {
       "id": "6780811963",
@@ -544,8 +547,8 @@
     {
       "id": "6824379151",
       "title": "Между смертью и тобой",
-      "cat": "other",
-      "label": "Другие",
+      "cat": "donghua",
+      "label": "Дунхуа",
       "world": "Сингл",
       "href": "https://music.yandex.ru/album/43415935",
       "art": "/assets/catalog/0ae8619381.webp",
@@ -570,8 +573,8 @@
     {
       "id": "6823496721",
       "title": "Владыка демонов",
-      "cat": "other",
-      "label": "Другие",
+      "cat": "anime",
+      "label": "Аниме",
       "world": "Эксклюзивный",
       "href": "https://music.yandex.ru/search?text=%D0%9A%D0%BE%D0%B4%20%D0%A0%D0%B0%D0%B9%D0%B4%D0%BE%20%D0%92%D0%BB%D0%B0%D0%B4%D1%8B%D0%BA%D0%B0%20%D0%B4%D0%B5%D0%BC%D0%BE%D0%BD%D0%BE%D0%B2&type=tracks",
       "art": "/assets/catalog/c6453af04f.webp",

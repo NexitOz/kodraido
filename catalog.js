@@ -10,7 +10,7 @@
  if (!tools || !q || !grid || !more || !button || !status || !no || !reset) return;
  const normalize = raw => raw.toLocaleLowerCase('ru').replace(/ё/g,'е').normalize('NFKD').replace(/\p{M}/gu,'').replace(/[^a-zа-я0-9]+/g,' ').trim();
  const items = [...grid.querySelectorAll('[data-category]')].map(element => ({
-   element, category: element.dataset.category,
+   element, categories: element.dataset.category.trim().split(/\s+/),
    key: normalize([element.querySelector('h3')?.textContent,element.querySelector('.tag')?.textContent,element.dataset.collection].join(' '))
  }));
  const tabs = [...tools.querySelectorAll('[data-filter]')];
@@ -19,8 +19,8 @@
  const render = () => {
    const words = normalize(q.value).split(' ').filter(Boolean);
    let count = 0;
-   for (const {element,category:tag,key} of items) {
-     const hit = (category === 'all' || tag === category) && words.every(word => key.includes(word));
+   for (const {element,categories,key} of items) {
+     const hit = (category === 'all' || categories.includes(category)) && words.every(word => key.includes(word));
      if (hit) count++;
      element.hidden = !hit || count > limit;
    }
