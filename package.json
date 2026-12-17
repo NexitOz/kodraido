@@ -1,0 +1,9 @@
+{
+  "name": "kod-raido-landing",
+  "version": "1.0.0",
+  "private": true,
+  "dependencies": {
+    "@vercel/blob": "2.9.0"
+  },
+  "type": "module"
+}
