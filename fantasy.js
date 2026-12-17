@@ -278,7 +278,7 @@
  for(const [key,de] of Object.entries(art.configs))templates[key]={...de,key,level:starterLevels[key],cat:labelCat[key]};
  for(const [key,de] of Object.entries(art.plates))templates[key]={...de,key,level:'songs',plate:true,paths:[{b:'plate',a:key,c:'#2b2235',w:2,p:[0,0]}]};
  const normalized=s=>s.toLocaleLowerCase('ru').replace(/ё/g,'е').trim();
- const templateOrder={easy:['cat','house','fox-mask','eye-spark','chibi-mage','portal-gate'],mid:['eye','herbalist','sky-mail','frost-runner','prince-steel','night-dj'],scene:['last-train','neon-courier','thousand-gates','snowbound-sword','ice-duel','sakura-echo'],songs:['liam-bridge','sword-home','shadow-king','snow-melts']};
+ const templateOrder={easy:['cat','house','fox-mask','eye-spark','chibi-mage','portal-gate'],mid:['eye','herbalist','sky-mail','frost-runner','prince-steel','night-dj'],scene:['last-train','neon-courier','thousand-gates','snowbound-sword','ice-duel','sakura-echo'],songs:["naruto-valley","shadow-rise","butler-contract","last-light","saint-stand","franxx-memory","liam-bridge","sword-home","shadow-king","snow-melts"]};
  async function loadLevel(level){
   if(!layerPromises[level]){
    const files=level==='scene'?['scene-1','scene-2','scene-3']:[level];
