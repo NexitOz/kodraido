@@ -39,7 +39,7 @@ dialog{max-width:min(900px,100% - 30px);width:100%;max-height:calc(100dvh - 26px
 </style>
 <link rel="stylesheet" href="/winter.css">
 <link rel="stylesheet" href="/catalog.css">
-<link rel="stylesheet" href="/fantasy.css?v=atlas1">
+<link rel="stylesheet" href="/fantasy.css?v=cinema1">
 </head>
 <body>
 <div class="kr-curtain" aria-hidden="true"><div class="kr-curtain-panel"><span>❄</span></div><div class="kr-curtain-panel"><span>❄</span></div></div><div class="kr-snow" aria-hidden="true"></div>
@@ -200,12 +200,13 @@ dialog{max-width:min(900px,100% - 30px);width:100%;max-height:calc(100dvh - 26px
     <button class="kr-nb-tool" type="button" data-nb-tool="pen" aria-pressed="true">Кисть</button><button class="kr-nb-tool" type="button" data-nb-tool="fill" aria-pressed="false">Заливка</button><button class="kr-nb-tool" type="button" data-nb-tool="shape" aria-pressed="false">Фигуры</button><button class="kr-nb-tool" type="button" data-nb-tool="eraser" aria-pressed="false">Ластик</button>
     <details class="kr-art-library" id="kr-nb-library"><summary>✧ Шаблоны</summary>
      <div class="kr-art-pop" id="kr-nb-template-panel">
-      <p class="kr-art-pop-title">90 шаблонов · 3 уровня</p>
+      <p class="kr-art-pop-title">94 шаблона и уроки</p>
       <p class="kr-art-pop-desc">По шагам — бледная подсказка. Раскраска — готовый контур на листе.</p>
       <div class="kr-atlas-levels" role="group" aria-label="Уровень шаблонов">
        <button type="button" class="kr-nb-tool" data-atlas-level="easy" aria-pressed="true">Основы <span>30</span></button>
        <button type="button" class="kr-nb-tool" data-atlas-level="mid" aria-pressed="false">Персонажи <span>30</span></button>
        <button type="button" class="kr-nb-tool" data-atlas-level="scene" aria-pressed="false">Сюжетные сцены <span>30</span></button>
+       <button type="button" class="kr-nb-tool kr-cine-tab" data-atlas-level="songs" aria-pressed="false">По песням <span>4</span></button>
       </div>
       <div class="kr-atlas-filters">
        <input id="kr-nb-template-search" type="search" placeholder="Поиск в этом уровне" aria-label="Поиск в этом уровне" autocomplete="off">
@@ -229,21 +230,31 @@ dialog{max-width:min(900px,100% - 30px);width:100%;max-height:calc(100dvh - 26px
     <label id="kr-nb-brush-option">Вид кисти <select id="kr-nb-brush"><option value="soft">Круглая</option><option value="pencil">Карандаш</option><option value="flat">Плоская</option><option value="marker">Маркер</option></select></label>
     <label id="kr-nb-shape-option" hidden>Фигура <select id="kr-nb-shape"><option value="line">Линия</option><option value="rect">Прямоугольник</option><option value="oval">Круг / овал</option><option value="star">Звезда</option><option value="heart">Сердце</option></select></label>
     <label class="kr-nb-size" id="kr-nb-size-option">Размер <input id="kr-nb-size" type="range" min="2" max="40" value="8" aria-label="Размер кисти"></label>
+    <label class="kr-cine-opacity" id="kr-nb-opacity-option">Прозрачность <input id="kr-nb-opacity" type="range" min="20" max="100" step="5" value="100" aria-label="Прозрачность кисти"><output id="kr-nb-opacity-value">100%</output></label>
     <button class="kr-art-text-button" type="button" id="kr-nb-clear" disabled>Очистить</button>
    </div>
   <div class="kr-nb-palette" role="group" aria-label="Цвет кисти">
    <button type="button" data-nb-color="#25203d" style="--swatch:#25203d" aria-label="Чернила" aria-pressed="true"></button><button type="button" data-nb-color="#6b44a4" style="--swatch:#6b44a4" aria-label="Фиолетовый" aria-pressed="false"></button><button type="button" data-nb-color="#c64c73" style="--swatch:#c64c73" aria-label="Розовый" aria-pressed="false"></button><button type="button" data-nb-color="#c16a31" style="--swatch:#c16a31" aria-label="Оранжевый" aria-pressed="false"></button><button type="button" data-nb-color="#ce9d29" style="--swatch:#ce9d29" aria-label="Золотой" aria-pressed="false"></button><button type="button" data-nb-color="#3c7855" style="--swatch:#3c7855" aria-label="Зелёный" aria-pressed="false"></button><button type="button" data-nb-color="#356b9c" style="--swatch:#356b9c" aria-label="Синий" aria-pressed="false"></button>
    <label class="kr-nb-custom"><input id="kr-nb-color" type="color" value="#25203d" aria-label="Выбрать свой цвет"><span>Свой цвет</span></label>
   </div>
+   <div class="kr-cine-controls" role="group" aria-label="Масштаб и точные инструменты">
+    <div class="kr-cine-zoom">
+     <button class="kr-nb-tool" id="kr-nb-zoom-out" type="button" aria-label="Уменьшить холст" disabled>−</button>
+     <button class="kr-nb-tool" id="kr-nb-zoom-value" type="button" title="Сбросить масштаб">100%</button>
+     <button class="kr-nb-tool" id="kr-nb-zoom-in" type="button" aria-label="Увеличить холст">+</button>
+    </div>
+    <button class="kr-nb-tool" type="button" data-nb-tool="pan" aria-pressed="false" disabled>Рука</button>
+    <button class="kr-nb-tool" type="button" data-nb-tool="pick" aria-pressed="false">Пипетка</button>
+   </div>
   </div>
   <div class="kr-art-lesson" id="kr-nb-lesson" hidden>
    <p id="kr-nb-lesson-text"></p><button class="kr-nb-tool" id="kr-nb-lesson-next" type="button">Дальше</button><button class="kr-nb-tool" id="kr-nb-lesson-close" type="button" aria-label="Скрыть подсказку">✕</button>
   </div>
   <p class="kr-art-hint" id="kr-nb-tool-hint">Рисуй пальцем, мышью или стилусом.</p>
-  <div class="kr-nb-drawing">
+  <div class="kr-nb-drawing" id="kr-nb-drawing"><div id="kr-nb-viewport" class="kr-cine-viewport"><div class="kr-cine-sheet">
    <canvas id="kr-nb-guide-canvas" class="kr-art-guide" width="1024" height="660" aria-hidden="true" hidden></canvas>
    <canvas id="kr-nb-canvas" width="1024" height="660" aria-label="Лист для рисования" aria-describedby="kr-nb-tool-hint"></canvas>
-  </div>
+  </div></div></div>
   <p class="kr-art-focus-footer" id="kr-nb-focus-footer" hidden><span>Поверни телефон, если нужен более широкий холст.</span><button class="kr-nb-tool" id="kr-nb-finish" type="button">Готово</button></p>
   <div id="kr-nb-publish-panel">
   <div class="kr-nb-fields">
@@ -338,7 +349,7 @@ contact.addEventListener('close',()=>contactButton.focus());
 <audio id="kr-winter-audio" src="/media/kr-sword-winter-preview.mp3" preload="none" loop></audio>
 <script src="/winter.js" defer></script>
 <script src="/catalog.js?v=categories2" defer></script>
-<script src="/fantasy-art.js?v=atlas1" defer></script>
-<script src="/fantasy.js?v=atlas1" defer></script>
+<script src="/fantasy-art.js?v=cinema1" defer></script>
+<script src="/fantasy.js?v=cinema1" defer></script>
 <script data-goatcounter="https://kodraido.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </body></html>

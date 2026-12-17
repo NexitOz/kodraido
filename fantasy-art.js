@@ -38,6 +38,31 @@
    path([266,203,314,178,370,158,426,151,477,155,506,167,469,165,411,173,358,189,310,201,266,203],7)
   ],guide:[path([190,346,825,346],2),path([512,168,512,466],2),path(ring(511,330,142,122),2)]}
  };
+ const plates=Object.freeze({
+  'liam-bridge':{name:'Лиам, держись',cat:'Патриотизм Мориарти',keywords:'Лондон Тауэрский мост Шерлок Уильям спасение',lesson:['Разложи сцену: каменный парапет, силуэты двух героев и мост вдали.','Обведи соединённые руки и выражения лиц. Линии на мосту делай тоньше, чем рядом с героями.','Дай одежде два разных тона. Оставь свет на руках и туман над Темзой.']},
+  'sword-home':{name:'Меч у дверей',cat:'Мастера меча онлайн',keywords:'SAO Кирито Асуна дом 22 этаж зима снег меч',lesson:['Наметь проём и плоскость стены, затем силуэты у порога.','Обведи лица и складки одежды. Сохрани меч у правого косяка, а перила уведи в глубину.','Попробуй тёплое окно и более холодные снег и ельник.']},
+  'shadow-king':{name:'Король теней',cat:'Поднятие уровня в одиночку',keywords:'Solo Leveling Сон Джину тени доспехи руины трон',lesson:['Наметь ступени и одного героя перед дальними латниками.','Уточни открытую ладонь, складки плаща и кромки ближних колонн.','Оставь прохладный свет на камне. Самые тёмные участки дай переднему и дальнему планам выборочно.']},
+  'snow-melts':{name:'Когда растает снег',cat:'Корзинка фруктов',keywords:'Fruits Basket Кё Тору кот весна мост ручей',lesson:['Наметь два профиля, дугу перил и поток воды под мостиком.','Свяжи взгляды и жест рук. Добавь ветку над героями и полосы на коте.','Оставь снег светлым, а на воде повтори цвета одежды и неба.']}
+ });
+ const plateURL=(key,thumb=false)=>Object.hasOwn(plates,key)?'/assets/fantasy-cinema/'+key+(thumb?'-card':'')+'.webp':null;
+ const plateCache=new Map(), platePending=new Map();
+ function loadPlate(key){
+  const url=plateURL(key);
+  if(!url)return Promise.reject(Error('Неизвестный контур.'));
+  if(plateCache.has(key))return Promise.resolve(plateCache.get(key));
+  if(platePending.has(key))return platePending.get(key);
+  const img=new Image();
+  const promise=new Promise((resolve,reject)=>{
+   const timer=setTimeout(()=>reject(Error('Контур не загрузился вовремя.')),8500);
+   img.onload=()=>{clearTimeout(timer);if(img.naturalWidth!==1024||img.naturalHeight!==660){reject(Error('Некорректный размер контура.'));return;}plateCache.set(key,img);resolve(img);};
+   img.onerror=()=>{clearTimeout(timer);reject(Error('Не удалось загрузить контур.'));};
+   img.src=url;
+  }).finally(()=>platePending.delete(key));
+  platePending.set(key,promise);
+  return promise;
+ }
+ const inkReady=records=>records.every(m=>m.b!=='plate'||plateCache.has(m.a));
+ const prepare=records=>Promise.all(records.filter(m=>m.b==='plate').map(m=>loadPlate(m.a)));
  const filledColor=(arr,offset,color,t)=>Math.abs(arr[offset]-color[0])<=t&&Math.abs(arr[offset+1]-color[1])<=t&&Math.abs(arr[offset+2]-color[2])<=t&&Math.abs(arr[offset+3]-color[3])<=t;
  // Reuse temporary buffers: multiple coloring regions should not allocate hundreds of MB.
  const queued=new Uint8Array(W*H), pending=new Uint32Array(W*H);
@@ -66,14 +91,18 @@
   ctx.putImageData(image,0,0);
  }
  function mark(ctx,item){
-  const {c,w,p,b}=item;
+  const {c,w,p,b,o}=item;
+  if(b==='plate'){
+   const picture=plateCache.get(item.a);if(picture)ctx.drawImage(picture,0,0,W,H);
+   return;
+  }
   if(!p?.length)return;
   if(b==='fill'){if(typeof c==='string')paintBucket(ctx,c,p[0],p[1]);return;}
   ctx.save();
   ctx.globalCompositeOperation=c===null?'destination-out':'source-over';
   ctx.lineWidth=b==='pencil'?Math.max(1,w*.38):b==='marker'?Math.min(40,w*1.35):w;
   ctx.lineCap=b==='flat'?'square':'round';ctx.lineJoin=b==='flat'?'bevel':'round';
-  ctx.globalAlpha=b==='marker'?.38:b==='pencil'?.73:1;
+  ctx.globalAlpha=(b==='marker'?.38:b==='pencil'?.73:1)*((o??100)/100);
   ctx.strokeStyle=ctx.fillStyle=c??'#000';
   ctx.beginPath();
   if(p.length===2){
@@ -108,5 +137,5 @@
   }).flat();
   return [x0,y0,x1,y1];
  }
- window.KRFantasyArt=Object.freeze({W,H,draw,mark,shape,configs});
+ window.KRFantasyArt=Object.freeze({W,H,draw,mark,shape,configs,plates,plateURL,loadPlate,inkReady,prepare});
 })();

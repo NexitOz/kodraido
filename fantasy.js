@@ -50,7 +50,12 @@
   if(animate){const page=zone.querySelector('.kr-nb-page');page.classList.remove('kr-nb-turn');void page.offsetWidth;page.classList.add('kr-nb-turn');}
   if(!entry) return;
   draw(view,[]);
-  const show=p=>{if(turn!==version||!p)return;book=p;draw(view,p.strokes);el('remix').hidden=!p.open;};
+  const show=async p=>{
+   if(turn!==version||!p)return;
+   try{if(!art.inkReady(p.strokes))await art.prepare(p.strokes);}
+   catch{if(turn===version)el('signature').textContent='Контур не загрузился. Перелистни и попробуй снова.';return;}
+   if(turn!==version)return;book=p;draw(view,p.strokes);el('remix').hidden=!p.open;
+  };
   if(entry.id==='sample') {show({...sample,strokes:example});return;}
   if(!isShared||entry.strokes){show(entry);return;}
   call('?id='+encodeURIComponent(entry.id)).then(d=>show(d.page)).catch(()=>{
@@ -81,7 +86,7 @@
  }
  function updateMode(){
   el('publish').firstChild.textContent=(!loaded?'Подключаем тетрадь…':isShared?'Опубликовать лист':'Сохранить в этом браузере')+' ';
-  el('publish').disabled=!loaded||isBusy;
+  el('publish').disabled=!loaded||isBusy||preparing||inkError;
   el('editor').querySelector('.kr-nb-rules').textContent=isShared
    ? 'Опубликованные листы видны всем. Не оставляй личные данные и не публикуй оскорбления или материалы 18+.'
    : 'Этот режим не публикует листы в интернете. Можно сохранить их в браузере или скачать PNG.';
@@ -95,11 +100,11 @@
   base=p?JSON.parse(JSON.stringify(p.strokes)):[];
   strokes=(!p&&Array.isArray(draft?.strokes))?draft.strokes:[];
   active=null;history=Array.isArray(draft?.history)&&draft.history.every(n=>Number.isInteger(n)&&n>0)&&draft.history.reduce((sum,n)=>sum+n,0)===strokes.length?draft.history:strokes.map(()=>1);redo=[];
-  setTool('pen');setColor('#25203d');el('library').open=false;toggleFocus(false);showGuide(draft?.lesson??null);
+  setTool('pen');setColor('#25203d');pan=null;applyZoom(0);el('opacity-value').textContent='100%';el('library').open=false;toggleFocus(false);showGuide(draft?.lesson??null);
   el('editor-title').textContent=p?'Дорисовываем лист':draft?'Твой черновик':'Чистый лист';
   el('kind').value=p?.kind??draft?.kind??'art';el('idea').value=p?.title??draft?.title??'';el('author').value=draft?.author??'';el('open').checked=Boolean(draft?.open);
   updateMode();status(p?'Оригинал не изменится. Сохранится отдельная версия.':'');
-  rebuild();dialog.showModal();el('editor-title').focus();
+  dialog.showModal();loadEditorInk();el('editor-title').focus();
  }
  function draftSoon() {
   if(parent||base.length) return;
@@ -131,11 +136,58 @@
   strokes.push(...group); history.push(group.length);redo=[];
   for(const entry of group)art.mark(cache,entry);redraw();draftSoon();return true;
  }
+ const viewport=el('viewport'), zoomStops=[1,1.5,2,3];
+ let zoomAt=0, pan=null;
+ function applyZoom(next){
+  const old=zoomStops[zoomAt];
+  const cx=(viewport.scrollLeft+viewport.clientWidth/2)/old;
+  const cy=(viewport.scrollTop+viewport.clientHeight/2)/old;
+  zoomAt=Math.max(0,Math.min(zoomStops.length-1,next));
+  const now=zoomStops[zoomAt];
+  el('drawing').style.setProperty('--kr-cine-zoom',String(now));
+  viewport.scrollLeft=cx*now-viewport.clientWidth/2;viewport.scrollTop=cy*now-viewport.clientHeight/2;
+  el('zoom-out').disabled=!zoomAt;el('zoom-in').disabled=zoomAt===zoomStops.length-1;
+  el('zoom-value').textContent=Math.round(now*100)+'%';
+  dialog.querySelector('[data-nb-tool="pan"]').disabled=!zoomAt;
+  if(!zoomAt&&tool==='pan')setTool('pen');
+ }
+ el('zoom-in').onclick=()=>applyZoom(zoomAt+1);
+ el('zoom-out').onclick=()=>applyZoom(zoomAt-1);
+ el('zoom-value').onclick=()=>applyZoom(0);
+ el('opacity').addEventListener('input',()=>{el('opacity-value').textContent=el('opacity').value+'%';});
+ function takeColor(p){
+  const sampled=cache.getImageData(p[0],p[1],1,1).data;
+  if(!sampled[3]){status('На этом месте нет краски. Коснись цветного участка.');return;}
+  const hex='#'+Array.from(sampled.slice(0,3)).map(x=>x.toString(16).padStart(2,'0')).join('');
+  setColor(hex);setTool('pen');status('Цвет взят с листа.');
+ }
+ let preparing=false, inkError=false, readyToken=0;
+ function loadEditorInk(){
+  const mine=++readyToken, records=base.concat(strokes);
+  preparing=!art.inkReady(records);inkError=false;
+  el('download').disabled=preparing;updateMode();
+  if(!preparing){rebuild();return;}
+  status('Открываю контур…');rebuild();
+  art.prepare(records).then(()=>{
+   if(mine!==readyToken||!dialog.open)return;
+   preparing=false;el('download').disabled=false;updateMode();rebuild();status('');
+  }).catch(()=>{
+   if(mine!==readyToken||!dialog.open)return;
+   preparing=false;inkError=true;updateMode();rebuild();
+   status('Контур не загрузился. Закрой лист и открой его снова: черновик сохранится.');
+  });
+ }
  function brushWidth(){return Math.max(2,Math.min(40,Number(el('size').value)||8));}
  pointers.addEventListener('pointerdown',ev=>{
-  if(isBusy||active||ev.button!==0)return;
+  if(isBusy||preparing||inkError||active||pan||ev.button!==0)return;
   ev.preventDefault();
+  if(tool==='pan'){
+   pointers.setPointerCapture(ev.pointerId);
+   pan={id:ev.pointerId,x:ev.clientX,y:ev.clientY,left:viewport.scrollLeft,top:viewport.scrollTop};
+   el('drawing').dataset.drag='true';return;
+  }
   const p=at(ev);
+  if(tool==='pick'){takeColor(p);return;}
   if(tool==='fill'){
    if(base.concat(strokes).filter(a=>a.b==='fill').length>=32){status('На одном листе до 32 заливок. Можно отменить одну и выбрать другой цвет.');return;}
    const rgba=cache.getImageData(p[0],p[1],1,1).data;
@@ -147,9 +199,11 @@
   const mark={c:tool==='eraser'?null:color,w:brushWidth(),p};
   if(tool==='pen')mark.b=el('brush').value;
   if(tool==='shape')mark.b='shape';
+  if((tool==='shape'||tool==='pen')&&el('opacity').value!=='100')mark.o=Number(el('opacity').value);
   active={id:ev.pointerId,mark,origin:p,mode:tool,total:pointCount()+1};redraw();
  });
  function move(ev){
+  if(pan?.id===ev.pointerId){ev.preventDefault();viewport.scrollLeft=pan.left+pan.x-ev.clientX;viewport.scrollTop=pan.top+pan.y-ev.clientY;return;}
   if(active?.id!==ev.pointerId)return;
   ev.preventDefault();
   const moves=ev.getCoalescedEvents?.()||[];
@@ -168,6 +222,7 @@
  }
  pointers.addEventListener('pointermove',move);
  function finish(ev){
+  if(pan?.id===ev.pointerId){pan=null;delete el('drawing').dataset.drag;return;}
   if(active?.id!==ev.pointerId)return;
   if(ev.type==='pointerup'&&active.mode==='shape')move(ev);
   const {mark}=active;active=null;addGroup([mark]);
@@ -177,11 +232,11 @@
   color=c;el('color').value=c;
   for(const b of dialog.querySelectorAll('[data-nb-color]')) b.setAttribute('aria-pressed',String(b.dataset.nbColor===c));
  }
- const toolHints={pen:'Рисуй пальцем, мышью или стилусом.',fill:'Коснись области внутри контура. Если в линии есть щель, цвет разольётся на фон.',shape:'Потяни от одного угла фигуры к другому. Круг и звезда впишутся в выбранную область.',eraser:'Проведи по штриху, чтобы стереть его.'};
+ const toolHints={pen:'Рисуй пальцем, мышью или стилусом.',fill:'Коснись области внутри контура. Если в линии есть щель, цвет разольётся на фон.',shape:'Потяни от одного угла фигуры к другому. Круг и звезда впишутся в выбранную область.',eraser:'Проведи по штриху, чтобы стереть его.',pan:'Потяни лист, чтобы добраться до нужной детали.',pick:'Коснись краски на листе: кисть возьмёт этот цвет.'};
  function setTool(next){
-  tool=next;
+  tool=next;el('drawing').dataset.mode=next;
   for(const b of dialog.querySelectorAll('[data-nb-tool]')) b.setAttribute('aria-pressed',String(b.dataset.nbTool===next));
-  el('brush-option').hidden=next!=='pen';el('shape-option').hidden=next!=='shape';el('size-option').hidden=next==='fill';
+  el('brush-option').hidden=next!=='pen';el('shape-option').hidden=next!=='shape';el('size-option').hidden=!['pen','eraser','shape'].includes(next);el('opacity-option').hidden=!['pen','shape'].includes(next);
   el('tool-hint').textContent=toolHints[next]+(next==='fill'&&lesson?' Бледная подсказка не держит заливку: сначала обведи контур.':'');
  }
  for(const b of dialog.querySelectorAll('[data-nb-tool]'))b.addEventListener('click',()=>setTool(b.dataset.nbTool));
@@ -214,15 +269,16 @@
   }
  });
  const svgNS='http://www.w3.org/2000/svg';
- const levels={easy:'Основы',mid:'Персонажи',scene:'Сюжетные сцены'};
+ const levels={easy:'Основы',mid:'Персонажи',scene:'Сюжетные сцены',songs:'По песням'};
  const starterLevels={cat:'easy',house:'easy',eye:'mid'};
  const templates={};
  const layerPromises={};
  let libraryLevel='easy', libraryCat='', limit=6, requestSerial=0, libraryDirty=false;
  const labelCat={cat:'Персонажи',house:'Миры',eye:'Детали'};
  for(const [key,de] of Object.entries(art.configs))templates[key]={...de,key,level:starterLevels[key],cat:labelCat[key]};
+ for(const [key,de] of Object.entries(art.plates))templates[key]={...de,key,level:'songs',plate:true,paths:[{b:'plate',a:key,c:'#2b2235',w:2,p:[0,0]}]};
  const normalized=s=>s.toLocaleLowerCase('ru').replace(/ё/g,'е').trim();
- const templateOrder={easy:['cat','house','fox-mask','eye-spark','chibi-mage','portal-gate'],mid:['eye','herbalist','sky-mail','frost-runner','prince-steel','night-dj'],scene:['last-train','neon-courier','thousand-gates','snowbound-sword','ice-duel','sakura-echo']};
+ const templateOrder={easy:['cat','house','fox-mask','eye-spark','chibi-mage','portal-gate'],mid:['eye','herbalist','sky-mail','frost-runner','prince-steel','night-dj'],scene:['last-train','neon-courier','thousand-gates','snowbound-sword','ice-duel','sakura-echo'],songs:['liam-bridge','sword-home','shadow-king','snow-melts']};
  async function loadLevel(level){
   if(!layerPromises[level]){
    const files=level==='scene'?['scene-1','scene-2','scene-3']:[level];
@@ -243,6 +299,8 @@
  function templateCard(def){
   const b=document.createElement('button');b.type='button';b.dataset.template=def.key;
   b.setAttribute('aria-pressed',String(def.key===selected));b.setAttribute('aria-label',def.name+' · '+def.cat);
+  let thumbnail;
+  if(def.plate){const photo=document.createElement('img');photo.src=art.plateURL(def.key,true);photo.alt='';photo.width=400;photo.height=258;photo.loading='lazy';thumbnail=photo;}else{
   const svg=document.createElementNS(svgNS,'svg');svg.setAttribute('viewBox','0 0 1024 660');svg.setAttribute('aria-hidden','true');
   // Group paths by stroke weight so complex thumbnails have only a handful of SVG nodes.
   const chunks=new Map();
@@ -256,9 +314,11 @@
    svgPath.setAttribute('d',list.join(''));svgPath.setAttribute('fill','none');svgPath.setAttribute('stroke','#594776');
    svgPath.setAttribute('stroke-width',String(w+2));svgPath.setAttribute('stroke-linejoin','round');svg.append(svgPath);
   }
+  thumbnail=svg;
+  }
   const name=document.createElement('span');name.textContent=def.name;
   const tag=document.createElement('small');tag.textContent=def.cat;
-  b.append(svg,name,tag);b.onclick=()=>chooseTemplate(def.key);return b;
+  b.append(thumbnail,name,tag);b.onclick=()=>chooseTemplate(def.key);return b;
  }
  function chooseTemplate(key){
   selected=key;
@@ -266,13 +326,13 @@
   el('template-selection').textContent=key?'Выбран: '+templates[key].name:'';
   el('start-guide').disabled=!key;el('start-color').disabled=!key;
  }
- function matchesLevel(entry,query){return entry.level===libraryLevel&&(!libraryCat||entry.cat===libraryCat)&&(!query||normalized(entry.name+' '+entry.cat).includes(query));}
+ function matchesLevel(entry,query){return entry.level===libraryLevel&&(!libraryCat||entry.cat===libraryCat)&&(!query||normalized(entry.name+' '+entry.cat+' '+(entry.keywords||'')).includes(query));}
  async function renderAtlas({load=true,focusKey=null}={}){
   const serial=++requestSerial;const level=libraryLevel;
   el('template-retry').hidden=true;
   const list=el('template-list'), count=el('template-count'), more=el('template-more');
   const any=Object.values(templates).filter(x=>x.level===level).length;
-  if(load&&any<30){count.textContent='Загружаем шаблоны…';if(!libraryDirty){list.replaceChildren();chooseTemplate(null);}more.hidden=true;
+  if(load&&level!=='songs'&&any<30){count.textContent='Загружаем шаблоны…';if(!libraryDirty){list.replaceChildren();chooseTemplate(null);}more.hidden=true;
    try{await loadLevel(level);}catch{
     if(serial!==requestSerial)return;
     count.textContent='Коллекция временно не загрузилась.';el('template-retry').hidden=false;
@@ -331,6 +391,13 @@
   const step=Math.max(0,Math.min(2,value.step));
   el('lesson-text').textContent='Шаг '+(step+1)+' из 3. '+def.lesson[step];
   el('lesson-next').textContent=step===2?'Убрать подсказку':'Дальше';
+  if(def.plate){
+   draw(guideCtx,[]);
+   if(art.inkReady(def.paths)){draw(guideCtx,def.paths);return;}
+   art.prepare(def.paths).then(()=>{if(dialog.open&&lesson?.key===value.key&&lesson?.step===value.step)draw(guideCtx,def.paths);})
+     .catch(()=>{if(dialog.open&&lesson?.key===value.key)status('Набросок не загрузился. Открой шаблон ещё раз.');});
+   return;
+  }
   const cutoff=def.name==='Глаз аниме'?3:2;
   const guide=def.stages ? (step===0 ? def.stages.filter(m=>m.s===+(def.level==='easy')) : step===1 ? def.stages.filter(m=>m.s<2).concat(def.stages.filter(m=>m.s===2).slice(0,Math.ceil(def.stages.length*.28))) : def.paths) : step===0 ? def.guide.concat(def.paths.slice(0,cutoff)) : step===1 ? def.paths : def.paths.map(m=>({...m,w:Math.max(2,m.w-3)}));
   draw(guideCtx,guide);
@@ -338,11 +405,21 @@
  el('lesson-next').onclick=()=>{if(!lesson)return;showGuide(lesson.step===2?null:{...lesson,step:lesson.step+1});draftSoon();};
  el('lesson-close').onclick=()=>{showGuide(null);draftSoon();};
  el('start-guide').onclick=()=>{if(!templates[selected])return; showGuide({key:selected,level:templates[selected].level,step:0}); el('library').open=false;setTool('pen');el('brush').value='pencil';draftSoon();};
- el('start-color').onclick=()=>{
-  if(isBusy||!templates[selected])return;
+ el('start-color').onclick=async()=>{
+  if(isBusy||preparing||!templates[selected])return;
+  const def=templates[selected];
+  if(def.plate&&base.concat(strokes).some(m=>m.b==='plate')){status('Одна иллюстрация по песне на лист. Отмени текущий контур или открой новый лист.');return;}
   // Do not silently layer a coloring outline over someone's artwork.
   if((base.length||strokes.length)&&!confirm('Добавить контур поверх текущего рисунка? Его можно отменить одним нажатием.'))return;
-  const group=templates[selected].paths.map(m=>({...m,p:[...m.p]}));
+  const group=def.paths.map(m=>({...m,p:[...m.p]}));
+  if(def.plate&&!art.inkReady(group)){
+   const mine=readyToken;
+   preparing=true;updateMode();status('Загружаю детальный контур…');
+   try{await art.prepare(group);}
+   catch{if(mine===readyToken){preparing=false;updateMode();status('Не удалось загрузить контур. Попробуй ещё раз.');}return;}
+   if(mine!==readyToken||!dialog.open)return;
+   preparing=false;updateMode();status('');
+  }
   if(addGroup(group)){showGuide(null);el('library').open=false;setTool('fill');}
  };
  form.addEventListener('input',draftSoon);
@@ -352,7 +429,7 @@
  el('next').onclick=()=>{if(index<list.length){index++;changePage();}};
  el('book').addEventListener('keydown',e=>{ if(e.key==='ArrowLeft'&&index>0){e.preventDefault();index--;changePage();}if(e.key==='ArrowRight'&&index<list.length){e.preventDefault();index++;changePage();} });
  function saveDraft(){const d=collect();if(d.title||d.author||d.strokes.length||lesson)$local.set(DRAFT,{...d,history,lesson});else $local.remove(DRAFT);}
- function exit(){if(isBusy)return;if(!parent&&!base.length)saveDraft();dialog.close();}
+ function exit(){if(isBusy)return;if(!parent&&!base.length)saveDraft();readyToken++;preparing=false;inkError=false;dialog.close();}
  el('close').onclick=exit;
  dialog.addEventListener('cancel',e=>{e.preventDefault();if(el('library').open){el('library').open=false;el('library').querySelector('summary').focus();}else if(dialog.classList.contains('kr-art-max'))toggleFocus(false,true);else exit();});
  dialog.addEventListener('close',()=>focusFrom?.focus({preventScroll:true}));
@@ -364,7 +441,7 @@
   canvas.toBlob(png=>{if(!png) return;const a=document.createElement('a');a.href=URL.createObjectURL(png);a.download='Kod-Raido-Тетрадь-фантазий.png';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000);},'image/png');
  };
  form.addEventListener('submit',async e=>{
-  e.preventDefault();if(isBusy||!loaded)return;
+  e.preventDefault();if(isBusy||!loaded||preparing||inkError)return;
   const data=collect();
   if(!data.title&&!data.strokes.some(x=>x.c!==null)){status('Добавь идею или хотя бы один штрих.');return;}
   if(parent && !strokes.some(x=>x.c!==null)){status('Добавь свой штрих, чтобы сохранить дорисовку.');return;}

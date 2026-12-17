@@ -157,3 +157,29 @@
  .kr-nb-editor.kr-art-max .kr-art-pop{width:min(580px,78vw);max-height:64dvh;top:45px}
  .kr-nb-editor.kr-art-max .kr-art-pop .kr-art-template-list{grid-template-columns:repeat(3,minmax(0,1fr))}
 }
+
+/* Four song illustrations and the compact precision controls. */
+.kr-atlas-levels .kr-cine-tab{border-color:#c5af76;color:#fff4c9}
+.kr-atlas-levels .kr-cine-tab[aria-pressed=true]{background:#765733}
+.kr-art-template-list img{width:100%;height:auto;max-height:105px;aspect-ratio:1024/660;object-fit:contain;background:#f8eedf;border-radius:4px}
+.kr-cine-controls,.kr-cine-zoom{display:flex;align-items:center;gap:4px}
+.kr-cine-controls{margin-top:7px;gap:6px;flex-wrap:wrap}
+.kr-cine-controls .kr-nb-tool{min-height:40px;padding:4px 8px;font-size:.81rem}
+.kr-cine-zoom .kr-nb-tool{min-width:40px}
+.kr-cine-zoom #kr-nb-zoom-value{min-width:63px}
+.kr-cine-opacity input{width:58px;accent-color:#c49dea;height:35px}
+.kr-cine-opacity output{min-width:36px;font-variant-numeric:tabular-nums}
+.kr-nb-drawing{background:none}
+.kr-cine-viewport{position:absolute;inset:0;overflow:auto;scrollbar-width:thin;scrollbar-color:#83639a #332941;overscroll-behavior:contain}
+.kr-cine-sheet{width:calc(100% * var(--kr-cine-zoom,1));height:calc(100% * var(--kr-cine-zoom,1));position:relative;background-color:#f8eedf;background-image:radial-gradient(#825e8450 .8px,transparent .8px);background-size:12px 12px;background-position:5px 5px}
+.kr-nb-drawing[data-mode="pan"] #kr-nb-canvas{cursor:grab}
+.kr-nb-drawing[data-mode="pan"][data-drag="true"] #kr-nb-canvas{cursor:grabbing}
+.kr-nb-drawing[data-mode="pick"] #kr-nb-canvas{cursor:cell}
+.kr-nb-editor.kr-art-max .kr-nb-drawing{width:min(100%,calc(max(150px,100dvh - 321px) * 1.55),1450px)}
+.kr-nb-editor.kr-art-max.kr-art-has-lesson .kr-nb-drawing{width:min(100%,calc(max(143px,100dvh - 364px) * 1.55),1450px)}
+@media(max-height:500px) and (orientation:landscape){
+ .kr-nb-editor.kr-art-max .kr-art-tools{max-height:calc(100dvh - 68px);overflow-y:auto;overscroll-behavior:contain}
+ .kr-nb-editor.kr-art-max:has(#kr-nb-library[open]) .kr-art-tools{overflow:visible}
+ .kr-nb-editor.kr-art-max .kr-nb-drawing,.kr-nb-editor.kr-art-max.kr-art-has-lesson .kr-nb-drawing{width:min(100%,calc(max(142px,100dvh - 128px) * 1.55))}
+}
+.kr-cine-sheet>canvas{display:block;width:100%;height:100%}
