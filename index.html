@@ -38,6 +38,7 @@ dialog{max-width:min(900px,100% - 30px);width:100%;max-height:calc(100dvh - 26px
 @media(max-width:420px){.workshop-feature{grid-template-columns:1fr}.workshop-feature img{aspect-ratio:1.4}}
 </style>
 <link rel="stylesheet" href="/winter.css">
+<link rel="stylesheet" href="/frost.css">
 <link rel="stylesheet" href="/catalog.css">
 <link rel="stylesheet" href="/fantasy.css?v=cinema1">
 </head>
@@ -55,6 +56,36 @@ dialog{max-width:min(900px,100% - 30px);width:100%;max-height:calc(100dvh - 26px
 <button class="motion-button" id="motion-button" type="button" aria-controls="hero-loop" hidden>Пауза</button>
 <figcaption><div><small>Новый сингл</small><strong>Ты не один</strong></div><span class="stamp">НАРУТО</span></figcaption>
 </figure>
+</section>
+<section class="frame frost" id="tgk" aria-labelledby="tgk-title">
+  <div class="frost-snow" aria-hidden="true"></div>
+  <div class="frost-copy">
+    <div class="frost-tag">Совсем скоро</div>
+    <h2 id="tgk-title">Полные версии треков <em>в Telegram</em></h2>
+  </div>
+    <article>
+    <div class="frost-player">
+      <video playsinline controls preload="none" src="/media/danika.mp4" aria-label="Даника — Я вернулась сама"></video>
+      <a href="/media/danika.mp4" aria-label="Смотреть припев «Я вернулась сама»">
+        <img src="/media/danika.webp" width="720" height="720" loading="lazy" alt="">
+        <span>0:21</span><i aria-hidden="true"></i>
+        <svg viewBox="0 0 320 30" aria-hidden="true"><path fill="#f3fbff" d="M1 22Q0 3 19 5Q33 -3 50 4Q64 2 82 7T119 6Q137 1 152 6T188 8Q217 1 230 6Q250 9 271 4Q311 -4 319 20Q300 12 289 15T262 14Q252 13 251 20Q249 32 244 21Q244 15 236 15Q205 10 184 16T136 15Q119 10 99 15T64 14Q47 11 45 21Q41 29 38 20Q39 9 1 22"/></svg>
+      </a>
+    </div>
+    <h3><span>Даника</span>Я вернулась сама</h3>
+  </article>
+    <article>
+    <div class="frost-player">
+      <video playsinline controls preload="none" src="/media/tsaritsa.mp4" aria-label="Царица — Любовь не по приказу"></video>
+      <a href="/media/tsaritsa.mp4" aria-label="Смотреть припев «Любовь не по приказу»">
+        <img src="/media/tsaritsa.webp" width="720" height="720" loading="lazy" alt="">
+        <span>0:24</span><i aria-hidden="true"></i>
+        <svg viewBox="0 0 320 30" aria-hidden="true"><path fill="#f3fbff" d="M1 22Q0 3 19 5Q33 -3 50 4Q64 2 82 7T119 6Q137 1 152 6T188 8Q217 1 230 6Q250 9 271 4Q311 -4 319 20Q300 12 289 15T262 14Q252 13 251 20Q249 32 244 21Q244 15 236 15Q205 10 184 16T136 15Q119 10 99 15T64 14Q47 11 45 21Q41 29 38 20Q39 9 1 22"/></svg>
+      </a>
+    </div>
+    <h3><span>Царица</span>Любовь не по приказу</h3>
+  </article>
+  <a class="frost-link" href="https://t.me/kodraido" target="_blank" rel="noopener noreferrer"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M2 11 21 3q2-.7 1.6 1.5l-3.1 15q-.5 2-2.4.8L11 16q-.9-.65.1-1.6l7-7q.5-.8-.5-.25L8 13.5q-1 .65-2.4.2L2 12.6q-2-.7 0-1.6Z"/></svg>Перейти в ТГК</a>
 </section>
 <section class="frame kr-promo" id="liam-presave" aria-labelledby="liam-title">
 <img class="kr-promo-art" src="/assets/kr-liam-winter.webp" width="760" height="428" alt="" fetchpriority="low">
@@ -348,6 +379,7 @@ contact.addEventListener('close',()=>contactButton.focus());
 </script>
 <audio id="kr-winter-audio" src="/media/kr-sword-winter-preview.mp3" preload="none" loop></audio>
 <script src="/winter.js" defer></script>
+<script src="/frost.js" defer></script>
 <script src="/catalog.js?v=categories2" defer></script>
 <script src="/fantasy-art.js?v=cinema2" defer></script>
 <script src="/fantasy.js?v=cinema2" defer></script>
