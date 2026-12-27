@@ -41,6 +41,18 @@ dialog{max-width:min(900px,100% - 30px);width:100%;max-height:calc(100dvh - 26px
 <link rel="stylesheet" href="/frost.css">
 <link rel="stylesheet" href="/catalog.css">
 <link rel="stylesheet" href="/fantasy.css?v=cinema1">
+<style>
+#now .workshop-grid{align-items:center;gap:clamp(20px,3.8vw,56px)}
+.kr-session{display:block;width:100%;height:auto;border-radius:16px;border:1px solid #ffe3a342}
+.kr-demos article{border-top:1px solid var(--line);padding:clamp(14px,1.8vw,28px) 0}
+.kr-demos article:last-child{border-bottom:1px solid var(--line)}
+.kr-demos p{font-size:clamp(11px,1vw,14px);color:#ffe3a3;text-transform:uppercase;letter-spacing:.1em;margin:0 0 6px}
+.kr-demos h3{margin:0;font:700 clamp(19px,1.85vw,29px)/1.28 "Golos Text",sans-serif;letter-spacing:-.02em}
+.kr-demos a{display:flex;align-items:center;justify-content:space-between;gap:10px;color:var(--paper);text-decoration:none}
+.kr-demos a:after{content:"↗";color:#ffe3a3;font-size:.85em}
+.kr-demos a:is(:hover,:focus-visible){color:#ffe3a3}
+@media(max-width:850px){#now .workshop-grid{grid-template-columns:1fr}}
+</style>
 </head>
 <body>
 <div class="kr-curtain" aria-hidden="true"><div class="kr-curtain-panel"><span>❄</span></div><div class="kr-curtain-panel"><span>❄</span></div></div><div class="kr-snow" aria-hidden="true"></div>
@@ -93,13 +105,14 @@ dialog{max-width:min(900px,100% - 30px);width:100%;max-height:calc(100dvh - 26px
 </section>
 <div class="strip" id="listen"><div class="strip-inner frame"><span class="strip-title">СЛУШАЙ, ГДЕ УДОБНО</span><div class="text-links"><a href="https://open.spotify.com/artist/0r3eF6uae24YhWaGRUeKkk">Spotify</a><a href="https://music.yandex.ru/artist/25657054">Яндекс Музыка</a><a href="https://vk.ru/artist/6600081370447566768">VK Музыка</a><a href="https://music.apple.com/ru/artist/6778760719">Apple Music</a><a href="https://music.youtube.com/channel/UC7I8qnYEQ11dsBQlMcjUl3w">YouTube Music</a><a href="https://share.zvuk.com/cLQ0/diebmtq4">Звук</a></div></div></div>
 <section class="section frame" id="music" aria-labelledby="music-title">
-<div class="section-head"><div><p class="eyebrow">Дискография · 70 треков</p><h2 id="music-title">Релизы</h2></div><p>Песни по аниме, играм и дунхуа. Выбирай знакомый мир или ищи по названию.</p></div>
+<div class="section-head"><div><p class="eyebrow">Дискография · 71 трек</p><h2 id="music-title">Релизы</h2></div><p>Песни по аниме, играм и дунхуа. Выбирай знакомый мир или ищи по названию.</p></div>
 <div class="kr-catalog-tools" id="kr-catalog-tools" hidden>
-<div class="catalog-tabs" aria-label="Фильтр релизов"><button type="button" class="filter kr-filter" data-filter="all" aria-pressed="true">Все <span aria-hidden="true">70</span></button><button type="button" class="filter kr-filter" data-filter="anime" aria-pressed="false">Аниме <span aria-hidden="true">47</span></button><button type="button" class="filter kr-filter" data-filter="game" aria-pressed="false">Игры <span aria-hidden="true">8</span></button><button type="button" class="filter kr-filter" data-filter="donghua" aria-pressed="false">Дунхуа <span aria-hidden="true">16</span></button></div>
+<div class="catalog-tabs" aria-label="Фильтр релизов"><button type="button" class="filter kr-filter" data-filter="all" aria-pressed="true">Все <span aria-hidden="true">71</span></button><button type="button" class="filter kr-filter" data-filter="anime" aria-pressed="false">Аниме <span aria-hidden="true">47</span></button><button type="button" class="filter kr-filter" data-filter="game" aria-pressed="false">Игры <span aria-hidden="true">9</span></button><button type="button" class="filter kr-filter" data-filter="donghua" aria-pressed="false">Дунхуа <span aria-hidden="true">16</span></button></div>
 <label class="kr-release-search"><span class="kr-sr-only">Поиск по трекам и вселенным</span><input id="kr-catalog-query" type="search" placeholder="Трек или вселенная…" autocomplete="off"></label>
 </div>
 <p class="kr-catalog-status" id="kr-catalog-status" aria-live="polite" hidden></p>
 <div class="releases kr-release-grid" id="kr-release-grid">
+<article class="record kr-record" data-category="game" data-release-id="furina" data-link-type="search" data-collection="Фурина Furina Геншин Импакт Genshin Impact"><div class="kr-record-art"><span aria-hidden="true">ᚱ</span><img src="/assets/furina.webp" width="300" height="300" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"></div><div class="record-copy"><p class="tag kr-record-tag">Игры <span aria-hidden="true">·</span> Genshin Impact</p><h3>Пока море аплодирует</h3><a href="https://music.yandex.ru/search?text=%D0%9A%D0%BE%D0%B4%20%D0%A0%D0%B0%D0%B9%D0%B4%D0%BE%20%D0%9F%D0%BE%D0%BA%D0%B0%20%D0%BC%D0%BE%D1%80%D0%B5%20%D0%B0%D0%BF%D0%BB%D0%BE%D0%B4%D0%B8%D1%80%D1%83%D0%B5%D1%82&amp;type=tracks" target="_blank" rel="noopener noreferrer" aria-label="Найти в Яндекс Музыке: Пока море аплодирует">Найти в Яндекс Музыке <span aria-hidden="true">↗</span></a></div></article>
 <article class="record kr-record" data-category="anime" data-release-id="0" data-link-type="search" data-collection="Ты не один"><div class="kr-record-art"><span aria-hidden="true">ᚱ</span><img src="/assets/ty-ne-odin.webp" width="300" height="300" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"></div><div class="record-copy"><p class="tag kr-record-tag">Аниме <span aria-hidden="true">·</span> Наруто</p><h3>Ты не один</h3><a href="https://music.yandex.ru/search?text=%D0%9A%D0%BE%D0%B4%20%D0%A0%D0%B0%D0%B9%D0%B4%D0%BE%20%D0%A2%D1%8B%20%D0%BD%D0%B5%20%D0%BE%D0%B4%D0%B8%D0%BD&amp;type=tracks" target="_blank" rel="noopener noreferrer" aria-label="Найти в Яндекс Музыке: Ты не один">Найти в Яндекс Музыке <span aria-hidden="true">↗</span></a></div></article>
 <article class="record kr-record" data-category="game" data-release-id="6806220852" data-link-type="release" data-collection="11 масок"><div class="kr-record-art"><span aria-hidden="true">ᚱ</span><img src="/assets/11-masok.webp" width="300" height="300" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"></div><div class="record-copy"><p class="tag kr-record-tag">Игры <span aria-hidden="true">·</span> Genshin Impact</p><h3>11 масок</h3><a href="https://music.yandex.ru/album/43740297" target="_blank" rel="noopener noreferrer" aria-label="Яндекс Музыка: 11 масок">Яндекс Музыка <span aria-hidden="true">↗</span></a></div></article>
 <article class="record kr-record" data-category="anime" data-release-id="6782724780" data-link-type="search" data-collection="Solo leveling - король теней"><div class="kr-record-art"><span aria-hidden="true">ᚱ</span><img src="/assets/catalog/d8ac17fc7b.webp" width="300" height="300" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"></div><div class="record-copy"><p class="tag kr-record-tag">Аниме <span aria-hidden="true">·</span> Solo Leveling</p><h3>Solo Leveling — Король теней</h3><a href="https://music.yandex.ru/search?text=%D0%9A%D0%BE%D0%B4%20%D0%A0%D0%B0%D0%B9%D0%B4%D0%BE%20Solo%20leveling%20-%20%D0%BA%D0%BE%D1%80%D0%BE%D0%BB%D1%8C%20%D1%82%D0%B5%D0%BD%D0%B5%D0%B9&amp;type=tracks" target="_blank" rel="noopener noreferrer" aria-label="Найти в Яндекс Музыке: Solo Leveling — Король теней">Найти в Яндекс Музыке <span aria-hidden="true">↗</span></a></div></article>
@@ -307,10 +320,14 @@ dialog{max-width:min(900px,100% - 30px);width:100%;max-height:calc(100dvh - 26px
 <div class="screen-copy"><h3>Восхождение<br>в тени</h3><p>Эдит Код Райдо. Сцены по смыслу, переходы в бит и слова внутри кадра.</p><div class="screen-actions"><a class="pill" href="https://youtube.com/@kodraido" target="_blank" rel="noopener noreferrer">Наш YouTube</a><a class="pill" href="https://www.tiktok.com/@kodraido" target="_blank" rel="noopener noreferrer">Наш TikTok</a></div></div>
 </div></div></section>
 <section class="section workshop frame" id="now" aria-labelledby="now-title">
-<div class="section-head"><div><p class="eyebrow">Мастерская</p><h2 id="now-title">В работе</h2></div><p>Песни, эдиты и новые истории Код Райдо.</p></div>
+<div class="section-head"><div><p class="eyebrow">Мастерская</p><h2 id="now-title">В работе</h2></div><p>Пишем вместе. Сейчас в работе три песни.</p></div>
 <div class="workshop-grid">
-<article class="workshop-feature"><img src="/assets/furina.webp" alt="" width="1000" height="1000" loading="lazy"><div><p class="eyebrow">Genshin Impact</p><h3>Пока море аплодирует</h3><p>История Фурины о роли, одиночестве и чувствах, которые остаются после занавеса.</p><a href="https://t.me/kodraido" target="_blank" rel="noopener noreferrer">Код Райдо в Telegram</a></div></article>
-<div class="workshop-list"><article><h3>NieR: Automata</h3><p>Эдит с объёмными субтитрами.</p></article><article><h3>86 / Разведкорпус</h3><p>Полные версии эдитов.</p></article><article><h3>Код Райдо: Между мирами</h3><p>Брат и сестра попадают в разные аниме. Развиваем образы героев и идею сериала.</p></article></div>
+<img class="kr-session" src="/assets/raido-studio.webp" alt="Брат и сестра из Код Райдо вместе пишут песню за студийным столом у заснеженного окна" width="1480" height="833" loading="lazy" decoding="async">
+<div class="kr-demos">
+<article><p>Sword Art Online</p><h3><a href="#news">Меч у дверей</a></h3></article>
+<article><p>Genshin Impact · Даника</p><h3><a href="#tgk">Я вернулась сама</a></h3></article>
+<article><p>Genshin Impact · Царица</p><h3><a href="#tgk">Любовь не по приказу</a></h3></article>
+</div>
 </div></section>
 <section class="section about frame" id="about" aria-labelledby="about-title">
 <img src="/assets/duo.webp" width="850" height="700" alt="Брат и сестра Код Райдо стоят спиной друг к другу" loading="lazy">
